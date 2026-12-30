@@ -15,7 +15,8 @@ import select
 import shutil
 import signal
 import sys
-from typing import Any, Callable, TypeVar
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 # =============================================================================
 # Constants
@@ -71,13 +72,11 @@ def parse_bool_env(var_name: str, default: bool = True) -> bool:
 class StdinTimeoutError(Exception):
     """Raised when stdin read times out."""
 
-    pass
 
 
 class StdinSizeError(Exception):
     """Raised when stdin exceeds max allowed size."""
 
-    pass
 
 
 _HAS_SIGALRM: bool = hasattr(signal, "SIGALRM")
@@ -144,7 +143,7 @@ def _read_stdin_windows(timeout: int, max_bytes: int) -> str:
                 error.append(StdinSizeError(f"stdin exceeds {max_bytes} bytes"))
             else:
                 result.append(content)
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - re-raised on the calling thread
             error.append(e)
 
     reader_thread = threading.Thread(target=_reader, daemon=True)
@@ -407,7 +406,7 @@ def hook_main(hook_event: str) -> Callable[[F], F]:
             except SystemExit:
                 # Let sys.exit() pass through
                 raise
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001 - hook boundary must fail open on any hook error
                 log_error(f"unhandled exception in {hook_event}: {e}")
                 output_empty()
 

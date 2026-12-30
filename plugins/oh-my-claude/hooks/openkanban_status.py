@@ -30,7 +30,7 @@ def write_status(session: str, status: str) -> None:
         status_file.parent.mkdir(parents=True, exist_ok=True)
         status_file.write_text(status)
         log_debug(f"wrote status '{status}' to {status_file}")
-    except Exception as e:
+    except (OSError, ValueError) as e:
         log_debug(f"failed to write status: {e}")
 
 
@@ -84,9 +84,9 @@ def main() -> None:
 
     if hook_event == "SessionStart":
         write_status(session, "idle")
-    elif hook_event == "UserPromptSubmit" and "prompt" in data:
-        write_status(session, "working")
-    elif hook_event == "PreToolUse" and "tool_name" in data and "tool_result" not in data:
+    elif (hook_event == "UserPromptSubmit" and "prompt" in data) or (
+        hook_event == "PreToolUse" and "tool_name" in data and "tool_result" not in data
+    ):
         write_status(session, "working")
     elif hook_event == "PermissionRequest":
         write_status(session, "waiting")

@@ -8,8 +8,8 @@ verification_reminder.py
 PostToolUse hook: Reminds Claude to verify agent claims after Agent/Task completion.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 

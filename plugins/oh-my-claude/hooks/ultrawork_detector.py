@@ -890,7 +890,7 @@ def main() -> None:
     cwd = data.get("cwd", ".")
     permission_mode = data.get("permission_mode", "")
 
-    log_debug(f"prompt starts with: {repr(prompt[:100])}")
+    log_debug(f"prompt starts with: {prompt[:100]!r}")
 
     # ==========================================================================
     # PLAN EXECUTION - Check prompt content (handles Accept and clear)
@@ -916,7 +916,7 @@ def main() -> None:
     # Detect validation commands with graceful degradation
     try:
         validation = detect_validation(cwd)
-    except Exception as e:
+    except (OSError, ValueError, TypeError) as e:
         log_debug(f"detect_validation failed: {e}")
         validation = "Run appropriate linters and tests for this project type."
 
