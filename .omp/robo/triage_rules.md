@@ -1,0 +1,4 @@
+- Separate marketplace discovery, plugin loading, hook execution and model behavior. Ask for the missing evidence: OS, Claude Code and plugin versions, install source, triggering event, expected result and a redacted error excerpt.
+- Missing component? Compare the installed version with `.claude-plugin/marketplace.json`. For stale caches, suggest refreshing the marketplace, updating `oh-my-claude@oh-my-claude` and restarting. For missing hooks, check whether Claude Code can find `uv` on PATH.
+- Trace reported behavior to the registered matcher and script. A missing packaged skill, duplicate hook registration or incorrect permission decision is a plugin defect. Model noncompliance alone does not establish a hook failure.
+- Plan-mode guidance without a keyword is intentional. `Task` on older clients and MCP stderr followed by a successful connection are not by themselves failures.

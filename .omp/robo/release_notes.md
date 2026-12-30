@@ -1,0 +1,3 @@
+- `check` covers offline metadata only. For PRs to `main` and pushes there, inspect **Validate Plugin** CI for manifest, skill, Ruff, ShellCheck and hook pytest results. `test_hook_config.py` checks structured script arguments and executable bits.
+- Operator only, on trusted code: follow `CONTRIBUTING.md` for the Claude Code runtime smoke test. Look for plugin and hook loading, a successful `UserPromptSubmit` and no hook failures or tracebacks. A metadata pass cannot prove runtime loading.
+- A push to `main` touching `site/**` (including a merge) triggers GitHub Pages deployment. **Deploy Site to GitHub Pages** also supports manual dispatch; it is not a plugin release job.

@@ -1,0 +1,16 @@
+[recipes.check]
+command = ["python3", "-I", "-B", "-S", "-c", '''
+import json
+from pathlib import Path
+root = Path('plugins/oh-my-claude')
+market = json.loads(Path('.claude-plugin/marketplace.json').read_bytes())
+plugin = json.loads((root / '.claude-plugin/plugin.json').read_bytes())
+json.loads((root / 'hooks/hooks.json').read_bytes())
+if not (plugin['version'] == market['metadata']['version'] == market['plugins'][0]['version']):
+    raise SystemExit('Marketplace and plugin versions differ')
+if '../' in json.dumps(plugin):
+    raise SystemExit('Forbidden ../ path in plugin.json')
+for skill in plugin['skills']:
+    if not (root / skill / 'SKILL.md').is_file():
+        raise SystemExit(f'Missing SKILL.md in {skill}')
+''']
