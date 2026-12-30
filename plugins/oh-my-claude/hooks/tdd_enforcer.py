@@ -16,8 +16,8 @@ Modes (via OMC_TDD_MODE env var):
 import json
 import os
 import re
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -30,6 +30,7 @@ from hook_utils import (
     parse_hook_input,
     read_stdin_safe,
 )
+
 
 def output_deny(reason: str) -> None:
     """Output denial response for PreToolUse hook."""

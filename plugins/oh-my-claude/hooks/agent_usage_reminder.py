@@ -9,8 +9,8 @@ PostToolUse hook: Reminds Claude to delegate to agents instead of using
 search tools directly.
 """
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 

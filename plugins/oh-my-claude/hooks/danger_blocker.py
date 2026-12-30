@@ -19,7 +19,14 @@ from pathlib import Path
 
 # Add parent for hook_utils
 sys.path.insert(0, str(Path(__file__).parent))
-from hook_utils import hook_main, log_debug, output_empty, parse_bool_env, parse_hook_input, read_stdin_safe
+from hook_utils import (
+    hook_main,
+    log_debug,
+    output_empty,
+    parse_bool_env,
+    parse_hook_input,
+    read_stdin_safe,
+)
 
 # Warn patterns - warn via additionalContext but allow
 WARN_PATTERNS = [

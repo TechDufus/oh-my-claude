@@ -99,12 +99,13 @@ class TestGetNotifierCommand:
 class TestSendNotification:
     """Tests for send_notification function."""
 
-    def test_returns_true_on_success(self):
-        """Should return True when notification command succeeds."""
+    @pytest.mark.parametrize(("returncode", "sent"), [(0, True), (1, False)])
+    def test_notifier_exit_status(self, returncode, sent):
+        """Only a successful notifier exit indicates delivery."""
         with patch("notification_alert.get_notifier_command", return_value=["echo", "test"]), \
              patch("notification_alert.subprocess.run") as mock_run:
-            mock_run.return_value = MagicMock(returncode=0)
-            assert send_notification("Title", "Message") is True
+            mock_run.return_value = MagicMock(returncode=returncode)
+            assert send_notification("Title", "Message") is sent
 
     def test_returns_false_on_timeout(self):
         """Should return False when notification command times out."""

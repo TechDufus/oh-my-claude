@@ -15,7 +15,13 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from hook_utils import hook_main, log_debug, output_empty, parse_hook_input, read_stdin_safe
+from hook_utils import (
+    hook_main,
+    log_debug,
+    output_empty,
+    parse_hook_input,
+    read_stdin_safe,
+)
 
 
 def _sanitize_applescript(value: str) -> str:
@@ -83,8 +89,8 @@ def get_notifier_command(title: str, message: str) -> list[str] | None:
                 $balloon.Dispose()
                 '''
                 return ["powershell.exe", "-Command", ps_script]
-        except Exception:
-            pass
+        except (OSError, UnicodeError) as e:
+            log_debug(f"Could not detect WSL via /proc/version: {e}")
 
         # Try Linux notifiers in order of preference
         if shutil.which("notify-send"):
@@ -108,12 +114,12 @@ def send_notification(title: str, message: str) -> bool:
 
     try:
         log_debug(f"Sending notification via: {cmd[0]}")
-        subprocess.run(cmd, capture_output=True, timeout=10)
-        return True
+        result = subprocess.run(cmd, capture_output=True, timeout=10, check=False)
+        return result.returncode == 0
     except subprocess.TimeoutExpired:
         log_debug("Notification command timed out")
         return False
-    except Exception as e:
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
         log_debug(f"Notification failed: {e}")
         return False
 

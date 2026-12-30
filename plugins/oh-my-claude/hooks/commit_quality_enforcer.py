@@ -74,6 +74,7 @@ def get_staged_diff_stats() -> tuple[int, int]:
         # Get number of lines changed
         result = subprocess.run(
             ["git", "diff", "--cached", "--numstat"],
+            check=False,
             capture_output=True,
             text=True,
             timeout=5,
@@ -182,13 +183,12 @@ def validate_message_format(message: str) -> tuple[bool, list[str]]:
                 )
 
     # Check conventional commit format
-    if first_content_line:
-        if not CONVENTIONAL_COMMIT_REGEX.match(first_content_line):
-            errors.append(
-                "Subject must use conventional commit format: "
-                "<type>[scope]: <description>\n"
-                "Examples: feat: add feature, fix(auth): resolve bug"
-            )
+    if first_content_line and not CONVENTIONAL_COMMIT_REGEX.match(first_content_line):
+        errors.append(
+            "Subject must use conventional commit format: "
+            "<type>[scope]: <description>\n"
+            "Examples: feat: add feature, fix(auth): resolve bug"
+        )
 
     # Check for forbidden AI attribution
     for pattern in FORBIDDEN_PATTERNS:
