@@ -8,9 +8,9 @@ edit_error_recovery.py
 PostToolUse hook: Detects Edit tool failures and injects recovery guidance.
 """
 
-from pathlib import Path
 import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 

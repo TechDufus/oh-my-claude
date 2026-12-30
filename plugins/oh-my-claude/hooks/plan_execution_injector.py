@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -146,12 +146,12 @@ def track_plan_state(data: dict, cwd: str) -> None:
         state_file = plans_dir / ".active-plan.json"
         state = {
             "status": "executing",
-            "approved_at": datetime.now(timezone.utc).isoformat(),
+            "approved_at": datetime.now(UTC).isoformat(),
             "session_id": data.get("session_id", "unknown"),
         }
         state_file.write_text(json.dumps(state, indent=2) + "\n")
         log_debug(f"Wrote plan state to {state_file}")
-    except Exception as e:
+    except (OSError, ValueError, TypeError) as e:
         log_debug(f"Failed to write plan state: {e}")
 
 
@@ -167,7 +167,7 @@ def cleanup_drafts(cwd: str) -> None:
             if not any(drafts_dir.iterdir()):
                 drafts_dir.rmdir()
                 log_debug("Removed empty drafts directory")
-    except Exception as e:
+    except (OSError, ValueError) as e:
         log_debug(f"Draft cleanup failed: {e}")
 
 

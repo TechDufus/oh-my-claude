@@ -17,9 +17,9 @@ Captures:
 import os
 import re
 import subprocess
-from datetime import datetime, timezone
-from pathlib import Path
 import sys
+from datetime import UTC, datetime
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -44,7 +44,8 @@ def get_git_state(cwd: str | None = None) -> dict:
             capture_output=True,
             text=True,
             cwd=cwd,
-            timeout=5
+            check=False,
+            timeout=5,
         )
         branch = branch_result.stdout.strip() if branch_result.returncode == 0 else "unknown"
 
@@ -54,7 +55,8 @@ def get_git_state(cwd: str | None = None) -> dict:
             capture_output=True,
             text=True,
             cwd=cwd,
-            timeout=5
+            check=False,
+            timeout=5,
         )
         has_changes = bool(status_result.stdout.strip()) if status_result.returncode == 0 else False
 
@@ -64,7 +66,8 @@ def get_git_state(cwd: str | None = None) -> dict:
             capture_output=True,
             text=True,
             cwd=cwd,
-            timeout=5
+            check=False,
+            timeout=5,
         )
         staged_files = staged_result.stdout.strip().split("\n") if staged_result.stdout.strip() else []
 
@@ -73,7 +76,7 @@ def get_git_state(cwd: str | None = None) -> dict:
             "uncommitted_changes": has_changes,
             "staged_files": staged_files[:10]
         }
-    except Exception as e:
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
         log_debug(f"get_git_state failed: {e}")
         return {
             "branch": "unknown",
@@ -90,13 +93,14 @@ def get_recent_files(cwd: str | None = None, limit: int = 10) -> list[str]:
             capture_output=True,
             text=True,
             cwd=cwd,
-            timeout=5
+            check=False,
+            timeout=5,
         )
         if result.returncode == 0 and result.stdout.strip():
             files = result.stdout.strip().split("\n")
             return files[:limit]
         return []
-    except Exception as e:
+    except (OSError, ValueError, subprocess.SubprocessError) as e:
         log_debug(f"get_recent_files failed: {e}")
         return []
 
@@ -313,7 +317,7 @@ def main() -> None:
     transcript = get_nested(data, "transcript", default=[])
     patterns = extract_patterns(transcript)
 
-    timestamp = datetime.now(timezone.utc).isoformat()
+    timestamp = datetime.now(UTC).isoformat()
 
     context = format_context(mode, git_state, recent_files, todos, timestamp, patterns)
     log_debug(f"preserving context: mode={mode}, branch={git_state.get('branch')}, patterns={len(patterns.get('problems', []))}p/{len(patterns.get('solutions', []))}s/{len(patterns.get('decisions', []))}d")

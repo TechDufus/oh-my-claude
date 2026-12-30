@@ -336,15 +336,15 @@ def is_claude_internal_path(path: str) -> bool:
 
 # Catastrophic patterns — hard-deny (moved from danger_blocker.py for PermissionRequest)
 CATASTROPHIC_PATTERNS = [
-    ("root_delete", re.compile(r"rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+|.*\s+)/?['\"]?/['\"]?(\s|$)", re.I), "recursive delete of root filesystem"),
-    ("home_delete", re.compile(r"rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+|.*\s+)['\"]?~/?['\"]?(\s|$)", re.I), "recursive delete of home directory"),
-    ("sudo_rm_recursive", re.compile(r"sudo\s+rm\s+.*-r", re.I), "sudo recursive delete"),
-    ("fork_bomb", re.compile(r":\(\)\s*\{.*\|.*&.*\}\s*;?\s*:", re.I), "fork bomb"),
-    ("fork_bomb_named", re.compile(r"\w+\(\)\s*\{.*\w+\s*\|\s*\w+\s*&", re.I), "fork bomb (named variant)"),
-    ("dd_device", re.compile(r"dd\s+.*of=/dev/(sd|hd|nvme|vd)", re.I), "overwriting block device"),
-    ("mkfs_device", re.compile(r"mkfs.*\s+/dev/", re.I), "formatting block device"),
-    ("device_redirect", re.compile(r">\s*/dev/(sd|hd|nvme)", re.I), "redirecting to block device"),
-    ("chmod_root", re.compile(r"chmod\s+-R\s+000\s+/", re.I), "removing all permissions from root"),
+    ("root_delete", re.compile(r"rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+|.*\s+)/?['\"]?/['\"]?(\s|$)", re.IGNORECASE), "recursive delete of root filesystem"),
+    ("home_delete", re.compile(r"rm\s+(-[a-zA-Z]*r[a-zA-Z]*\s+|.*\s+)['\"]?~/?['\"]?(\s|$)", re.IGNORECASE), "recursive delete of home directory"),
+    ("sudo_rm_recursive", re.compile(r"sudo\s+rm\s+.*-r", re.IGNORECASE), "sudo recursive delete"),
+    ("fork_bomb", re.compile(r":\(\)\s*\{.*\|.*&.*\}\s*;?\s*:", re.IGNORECASE), "fork bomb"),
+    ("fork_bomb_named", re.compile(r"\w+\(\)\s*\{.*\w+\s*\|\s*\w+\s*&", re.IGNORECASE), "fork bomb (named variant)"),
+    ("dd_device", re.compile(r"dd\s+.*of=/dev/(sd|hd|nvme|vd)", re.IGNORECASE), "overwriting block device"),
+    ("mkfs_device", re.compile(r"mkfs.*\s+/dev/", re.IGNORECASE), "formatting block device"),
+    ("device_redirect", re.compile(r">\s*/dev/(sd|hd|nvme)", re.IGNORECASE), "redirecting to block device"),
+    ("chmod_root", re.compile(r"chmod\s+-R\s+000\s+/", re.IGNORECASE), "removing all permissions from root"),
 ]
 
 

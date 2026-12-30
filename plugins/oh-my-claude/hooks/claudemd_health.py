@@ -108,7 +108,7 @@ def count_instructions(content: str) -> int:
 
         # Count lines starting with imperative verbs
         for verb in imperative_verbs:
-            if stripped.startswith(verb + " ") or stripped.startswith(verb + ","):
+            if stripped.startswith((verb + " ", verb + ",")):
                 count += 1
                 break
 

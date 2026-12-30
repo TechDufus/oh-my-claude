@@ -160,6 +160,7 @@ def has_uncommitted_changes(cwd: str) -> bool:
     try:
         result = subprocess.run(
             ["git", "-C", cwd, "status", "--porcelain"],
+            check=False,
             capture_output=True,
             text=True,
             timeout=10
@@ -174,13 +175,14 @@ def check_git_uncommitted(cwd: str | None = None) -> bool:
     try:
         result = subprocess.run(
             ["git", "status", "--porcelain"],
+            check=False,
             capture_output=True,
             text=True,
             cwd=cwd,
             timeout=5
         )
         return bool(result.stdout.strip()) if result.returncode == 0 else False
-    except Exception:
+    except (OSError, ValueError, subprocess.SubprocessError):
         return False
 
 
@@ -282,9 +284,8 @@ def main() -> None:
             issues.append(f"Active plan drafts: {', '.join(active_drafts)}")
 
     # Check 3: Uncommitted git changes (if enabled)
-    if should_check_git():
-        if check_git_uncommitted(cwd):
-            issues.append("Uncommitted changes present")
+    if should_check_git() and check_git_uncommitted(cwd):
+        issues.append("Uncommitted changes present")
 
     # If any issues exist, block with combined message
     if issues:
@@ -340,16 +341,14 @@ CONTINUE WORKING NOW."""
         "feel free to ask",
         "if you want me to",
         "would you like me to continue",
-        "I can continue if",
-        "shall I proceed",
+        "i can continue if",
+        "shall i proceed",
         "want me to",
     ]
 
-    for pattern in premature_patterns:
-        if pattern.lower() in last_message.lower():
-            # Check if there's uncommitted work suggesting incomplete task
-            if has_uncommitted_changes(cwd):
-                context = """[INCOMPLETE WORK DETECTED]
+    message_lower = last_message.lower()
+    if any(pattern in message_lower for pattern in premature_patterns) and has_uncommitted_changes(cwd):
+        context = """[INCOMPLETE WORK DETECTED]
 
 Your message suggests you're waiting for permission, but there appear to be uncommitted changes.
 
@@ -359,8 +358,8 @@ If you were in ULTRAWORK mode or working on a task:
 3. Complete the task fully before stopping
 
 Do NOT ask - just finish the work."""
-                do_output_block("Uncommitted changes with incomplete work pattern", context)
-                return output_empty()
+        do_output_block("Uncommitted changes with incomplete work pattern", context)
+        return output_empty()
 
     # If work was done (completed todos exist), check validation status
     if completed_todos > 0:
